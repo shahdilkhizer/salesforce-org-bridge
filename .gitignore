@@ -1,0 +1,11 @@
+# Salesforce CLI local state and authentication
+.sf/
+.sfdx/
+.localdevserver/
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
