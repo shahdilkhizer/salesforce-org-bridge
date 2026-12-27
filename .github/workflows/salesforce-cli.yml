@@ -11,6 +11,7 @@ on:
         options:
           - org-info
           - soql
+          - describe
           - retrieve
           - apex-test
           - deploy-validation
@@ -80,6 +81,10 @@ jobs:
             exit 1
           fi
           sf data query --target-org bridge-org --query "${SOQL_QUERY}" --result-format human
+
+      - name: Describe Salesforce object fields
+        if: inputs.operation == 'describe'
+        run: sf sobject describe --sobject ContentVersion --target-org bridge-org --json
 
       - name: Retrieve metadata
         if: inputs.operation == 'retrieve'
