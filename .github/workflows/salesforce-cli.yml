@@ -10,9 +10,21 @@ on:
         default: org-info
         options:
           - org-info
+          - soql
+          - retrieve
           - apex-test
           - deploy-validation
           - deploy
+      soql_query:
+        description: "SOQL query (used only for the soql operation)"
+        required: false
+        type: string
+        default: "SELECT Id, Name FROM Organization LIMIT 1"
+      metadata_type:
+        description: "Metadata selector, e.g. ApexClass or CustomObject:Account"
+        required: false
+        type: string
+        default: "ApexClass"
 
 permissions:
   contents: read
@@ -55,6 +67,32 @@ jobs:
       - name: Show authenticated org identity
         if: inputs.operation == 'org-info'
         run: sf org display --target-org bridge-org
+
+      - name: Run SOQL query
+        if: inputs.operation == 'soql'
+        env:
+          SOQL_QUERY: ${{ inputs.soql_query }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SOQL_QUERY//[[:space:]]/}" ]]; then
+            echo "::error::A SOQL query is required for the soql operation."
+            exit 1
+          fi
+          sf data query --target-org bridge-org --query "${SOQL_QUERY}" --result-format human
+
+      - name: Retrieve metadata
+        if: inputs.operation == 'retrieve'
+        env:
+          METADATA_TYPE: ${{ inputs.metadata_type }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${METADATA_TYPE//[[:space:]]/}" ]]; then
+            echo "::error::A metadata selector is required, e.g. ApexClass or CustomObject:Account."
+            exit 1
+          fi
+          sf project retrieve start --target-org bridge-org --metadata "${METADATA_TYPE}" --wait 10
 
       - name: Run Apex tests
         if: inputs.operation == 'apex-test'
