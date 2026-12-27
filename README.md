@@ -35,6 +35,8 @@ Use the `Sfdx Auth Url` value from the output as the secret. Do not paste it int
 
 ## Workflow operations
 - `org-info`: read-only org identity check.
+- `soql`: runs the supplied SOQL query.
+- `retrieve`: retrieves the selected metadata type (for example `ApexClass` or `CustomObject:Account`).
 - `apex-test`: executes Apex tests in the org.
 - `deploy-validation`: validates the checked-in source without committing deployment.
 - `deploy`: deploys the checked-in `force-app` source. Select only when intentionally deploying.
